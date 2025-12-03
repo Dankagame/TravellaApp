@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Bus, Navigation, Clock, Search, X, MapPin, CreditCard, Loader2, AlertCircle, RefreshCw } from "lucide-react";
+import { Bus, Navigation, Clock, Search, X, MapPin, CreditCard, Loader2, AlertCircle, RefreshCw, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface SelectedBus {
@@ -344,7 +344,54 @@ const LiveTracking = () => {
 
   return (
     <DashboardLayout userType="passenger">
-      <div className="space-y-6">
+        <div className="space-y-6">
+        {/* Booking Success Banner */}
+        {location.state?.tripBooked && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="p-4 rounded-xl bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-2 border-green-500/20"
+          >
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
+                <CheckCircle2 className="w-6 h-6 text-green-600" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-bold text-green-800 dark:text-green-300 mb-1">
+                  🎉 Trip Booked Successfully!
+                </h3>
+                <p className="text-sm text-green-700 dark:text-green-400 mb-2">
+                  {location.state.bookingId && `Booking ID: ${location.state.bookingId} • `}
+                  You can now track your bus {location.state.busNumber} on the live map below.
+                </p>
+                <div className="flex items-center gap-3 text-xs text-green-600 dark:text-green-400">
+                  <span>Route: {location.state.route}</span>
+                  {location.state.plateNumber && (
+                    <>
+                      <span>•</span>
+                      <span>Plate: {location.state.plateNumber}</span>
+                    </>
+                  )}
+                  {location.state.busType && (
+                    <>
+                      <span>•</span>
+                      <span className="capitalize">{location.state.busType} Bus</span>
+                    </>
+                  )}
+                </div>
+              </div>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => navigate('/passenger/wallet')}
+                className="border-green-500/30 hover:bg-green-500/10"
+              >
+                View Transaction
+              </Button>
+            </div>
+          </motion.div>
+        )}
+
         {/* Header Section */}
         <div className="flex flex-col gap-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">

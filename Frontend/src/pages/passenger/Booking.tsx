@@ -666,8 +666,23 @@ const Booking = () => {
                     <Button variant="default" onClick={() => navigate('/passenger/wallet')}>
                       View Transaction
                     </Button>
-                    <Button variant="hero">
+                    <Button 
+                      variant="hero" 
+                      onClick={() => navigate('/passenger/tracking', {
+                        state: {
+                          busId: currentBus.id,
+                          busNumber: currentBus.busNumber,
+                          route: `${currentRoute.start} → ${currentRoute.end}`,
+                          routeName: currentRoute.name,
+                          plateNumber: currentBus.plateNumber,
+                          busType: currentBus.busType,
+                          bookingId: bookingId || `TRV-${Date.now().toString().slice(-6)}`,
+                          tripBooked: true
+                        }
+                      })}
+                    >
                       Track Your Bus
+                      <MapPin className="w-4 h-4" />
                     </Button>
                   </div>
                 </CardContent>

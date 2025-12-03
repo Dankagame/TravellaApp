@@ -20,6 +20,7 @@ import Wallet from "./pages/passenger/Wallet";
 import Analytics from "./pages/passenger/Analytics";
 import PassengerProfile from "./pages/passenger/Profile";
 import PassengerSettings from "./pages/passenger/Settings";
+import PassengerTrafficInfo from "./pages/passenger/TrafficInfo";
 import OperatorDashboard from "./pages/operator/Dashboard";
 import ManageBuses from "./pages/operator/ManageBuses";
 import ManageRoutes from "./pages/operator/ManageRoutes";
@@ -59,6 +60,7 @@ const App = () => (
           <Route path="/passenger/analytics" element={<Analytics />} />
           <Route path="/passenger/profile" element={<PassengerProfile />} />
           <Route path="/passenger/settings" element={<PassengerSettings />} />
+          <Route path="/passenger/traffic" element={<PassengerTrafficInfo />} />
           
           {/* General Settings Route */}
           <Route path="/settings" element={<PassengerSettings />} />

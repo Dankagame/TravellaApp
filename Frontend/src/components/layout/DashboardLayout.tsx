@@ -23,14 +23,14 @@ import { useUserProfile } from "@/hooks/useUserProfile";
 
 interface DashboardLayoutProps {
   children: ReactNode;
-  userType: "passenger" | "operator";
+  userType?: "passenger" | "operator";
 }
 
 const passengerMenuItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/passenger" },
   { icon: Map, label: "Live Tracking", path: "/passenger/tracking" },
   { icon: Route, label: "Routes", path: "/passenger/routes" },
-  { icon: AlertTriangle, label: "Traffic Info", path: "/traffic" },
+  { icon: AlertTriangle, label: "Traffic Info", path: "/passenger/traffic" },
   { icon: Bus, label: "Book a Trip", path: "/passenger/booking" },
   { icon: Wallet, label: "Wallet", path: "/passenger/wallet" },
   { icon: BarChart3, label: "Analytics", path: "/passenger/analytics" },
@@ -51,7 +51,10 @@ const DashboardLayout = ({ children, userType }: DashboardLayoutProps) => {
   const location = useLocation();
   const { profile } = useUserProfile();
   
-  const menuItems = userType === "passenger" ? passengerMenuItems : operatorMenuItems;
+  // Auto-detect user type from route if not provided
+  const detectedUserType = userType || (location.pathname.includes('/operator') ? 'operator' : 'passenger');
+  
+  const menuItems = detectedUserType === "passenger" ? passengerMenuItems : operatorMenuItems;
 
   return (
     <div className="min-h-screen bg-background">
@@ -165,7 +168,7 @@ const DashboardLayout = ({ children, userType }: DashboardLayoutProps) => {
 
         <div className="p-3 border-t border-border space-y-1">
           <Link
-            to={userType === "operator" ? "/operator/settings" : "/passenger/settings"}
+            to={detectedUserType === "operator" ? "/operator/settings" : "/passenger/settings"}
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
           >
             <Settings className="w-5 h-5 flex-shrink-0" />
@@ -202,7 +205,7 @@ const DashboardLayout = ({ children, userType }: DashboardLayoutProps) => {
                 <p className="font-medium">
                   {profile?.fullName || profile?.operatorDetails?.companyName || 'User'}
                 </p>
-                <p className="text-muted-foreground text-xs capitalize">{userType}</p>
+                <p className="text-muted-foreground text-xs capitalize">{detectedUserType}</p>
               </div>
             </div>
           </div>

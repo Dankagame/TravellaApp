@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import Navbar from "@/components/layout/Navbar";
 import BusMap from "@/components/maps/BusMap";
 import ApiConfig from "@/ApiConfing/ApiConfig";
@@ -25,7 +26,8 @@ import {
   Calendar,
   Loader2,
   AlertCircle,
-  RefreshCw
+  RefreshCw,
+  X
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -200,6 +202,10 @@ const BusTracking = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+
+  // Map popup state
+  const [showMapPopup, setShowMapPopup] = useState(false);
+  const [popupBus, setPopupBus] = useState<any>(null);
 
   // Load data on component mount and set up real-time updates
   useEffect(() => {
@@ -583,6 +589,17 @@ const BusTracking = () => {
   const handleBusSelect = (bus: any) => {
     setSelectedBus(bus);
     setActiveView("buses");
+  };
+
+  const handleTrackBus = (bus: any) => {
+    // Open map popup with bus information
+    setPopupBus(bus);
+    setShowMapPopup(true);
+  };
+
+  const closeMapPopup = () => {
+    setShowMapPopup(false);
+    setPopupBus(null);
   };
 
   const handleBookTrip = (bus: any) => {
@@ -1027,7 +1044,7 @@ const BusTracking = () => {
                                 className="flex-1"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  handleBusSelect(bus);
+                                  handleTrackBus(bus);
                                 }}
                               >
                                 <MapPin className="w-3 h-3 mr-1" />
@@ -1057,6 +1074,82 @@ const BusTracking = () => {
           </div>
       </div>
       </section>
+
+      {/* Bus Tracking Map Popup */}
+      <Dialog open={showMapPopup} onOpenChange={setShowMapPopup}>
+        <DialogContent className="max-w-6xl max-h-[90vh] p-0">
+          <DialogHeader className="p-6 pb-2">
+            <DialogTitle className="flex items-center gap-2">
+              <Bus className="w-5 h-5 text-primary" />
+              Track Bus {popupBus?.busNumber || popupBus?.id}
+              {popupBus && (
+                <Badge variant="outline" className="ml-2">
+                  {popupBus.route}
+                </Badge>
+              )}
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="h-[70vh] p-6 pt-0">
+            {showMapPopup && popupBus && (
+              <div className="h-full">
+                <BusMap 
+                  selectedBusId={popupBus.id}
+                  onBusSelect={(bus) => {
+                    console.log('Bus selected:', bus);
+                  }}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Bus Details Footer */}
+          {popupBus && (
+            <div className="p-6 pt-0 border-t border-border">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div>
+                  <p className="text-muted-foreground">Current Stop</p>
+                  <p className="font-medium">{popupBus.currentStop}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Next Stop</p>
+                  <p className="font-medium">{popupBus.nextStop}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">ETA</p>
+                  <p className="font-medium text-primary">{popupBus.eta}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Capacity</p>
+                  <p className="font-medium">{popupBus.currentPassengers}/{popupBus.capacity}</p>
+                </div>
+              </div>
+              
+              <div className="flex gap-3 mt-4">
+                <Button 
+                  className="flex-1"
+                  onClick={() => {
+                    closeMapPopup();
+                    handleBookTrip(popupBus);
+                  }}
+                >
+                  <CreditCard className="w-4 h-4 mr-2" />
+                  Book This Bus
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => navigate("/passenger/tracking", {
+                    state: { busId: popupBus.id }
+                  })}
+                >
+                  <Navigation className="w-4 h-4 mr-2" />
+                  Full Tracking View
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

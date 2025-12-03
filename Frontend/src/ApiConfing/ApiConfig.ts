@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:5000/api'; // Update with your actual backend URL
+const BASE_URL = 'https://travellabackend.vercel.app/api'; // Update with your actual backend URL
 
 interface ApiResponse<T = any> {
   success: boolean;
@@ -852,6 +852,31 @@ class ApiConfig {
       method: 'PATCH',
       headers: createHeaders(true),
       body: JSON.stringify({ resolution }),
+    });
+    
+    return await handleResponse(response);
+  }
+
+  // Get traffic analytics (public endpoint - no auth required)
+  static async getTrafficAnalytics(params?: {
+    period?: 'day' | 'week' | 'month' | 'year';
+    startDate?: string;
+    endDate?: string;
+  }): Promise<ApiResponse> {
+    const queryParams = new URLSearchParams();
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined) {
+          queryParams.append(key, value.toString());
+        }
+      });
+    }
+
+    const response = await fetch(`${BASE_URL}/traffic/analytics?${queryParams.toString()}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
     });
     
     return await handleResponse(response);
